@@ -6,25 +6,74 @@ export type PaymentStatus = 'pago' | 'pendente';
 
 export type UserRole = 'cliente' | 'admin';
 
+export type LogoDisplayMode = 'ambos' | 'logo' | 'nome';
+
+export interface ColorPreset {
+  id: string;
+  label: string;
+  niche: string;
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
+  backgroundColor: string;
+  surfaceColor: string;
+}
+
 export interface BusinessConfig {
+  // Identidade & Cabeçalho
+  appName: string;
   name: string;
   tagline: string;
+  welcomeTitle: string;
+  welcomeMessage: string;
+  heroBadgeText: string;
+  bookingCtaText: string;
   specialty: string;
   professionalName: string;
+  logoUrl: string;
+  logoDisplayMode: LogoDisplayMode;
+
+  // Capas, Banners & Tela de Carregamento
+  heroImageUrl: string;
+  promoBannerEnabled: boolean;
+  promoBannerTitle: string;
+  promoBannerText: string;
+  promoBannerCta: string;
+  promoBannerImageUrl: string;
+  splashEnabled: boolean;
+  splashImageUrl: string;
+  splashSubtitle: string;
+  splashDurationMs: number;
+
+  // Paleta de cores
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
+  backgroundColor: string;
+  surfaceColor: string;
+
+  // Contatos
   address: string;
   city: string;
   phone: string;
   secondaryPhone: string;
   email: string;
   instagram: string;
+
+  // Regras de negócio & Agenda
   openTime: string; // HH:MM
   closeTime: string; // HH:MM
   lunchStart: string; // HH:MM or ''
   lunchEnd: string; // HH:MM or ''
+  businessHoursNote: string;
   slotIntervalMinutes: number;
+  minAdvanceHours: number;
+  maxAdvanceDays: number;
+  cancellationHours: number;
   reminderHoursBefore: number;
   cancellationPolicy: string;
   workingDays: number[]; // 0 = dom ... 6 = sab
+  showProboHubBranding: boolean;
   updatedAt: string;
 }
 
@@ -72,7 +121,7 @@ export interface Appointment {
 }
 
 export interface UserAccount {
-  id: string; // normalized primeiro_ultimo
+  id: string;
   ownerUid: string;
   firstName: string;
   lastName: string;
@@ -98,4 +147,11 @@ export interface AuthSession {
 
 export type AppView = 'inicio' | 'servicos' | 'agendar' | 'lembretes' | 'meus' | 'admin';
 
-export type AdminTab = 'visao' | 'agenda' | 'faturamento' | 'catalogo' | 'lembretes' | 'configuracoes';
+export type AdminTab =
+  | 'visao'
+  | 'agenda'
+  | 'faturamento'
+  | 'catalogo'
+  | 'lembretes'
+  | 'personalizar'
+  | 'configuracoes';

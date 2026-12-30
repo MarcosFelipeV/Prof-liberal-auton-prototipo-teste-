@@ -27,7 +27,7 @@ export const PWAInstallButton: React.FC<Props> = ({ variant = 'button' }) => {
         <button
           type="button"
           onClick={handleClick}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:border-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#0F766E] active:bg-[#CCFBF1] btn-tactile whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-soft)] hover:text-[var(--brand-primary)] active:bg-[var(--brand-soft)] btn-tactile whitespace-nowrap shrink-0"
         >
           <Download className="h-4 w-4 shrink-0" />
           <span>Instalar na tela inicial</span>
@@ -36,7 +36,7 @@ export const PWAInstallButton: React.FC<Props> = ({ variant = 'button' }) => {
         <button
           type="button"
           onClick={handleClick}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#0F766E] active:bg-[#CCFBF1] btn-tactile whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-soft)] hover:text-[var(--brand-primary)] active:bg-[var(--brand-soft)] btn-tactile whitespace-nowrap shrink-0"
         >
           <Download className="h-3.5 w-3.5 shrink-0" />
           <span>Instalar App</span>
@@ -76,7 +76,7 @@ export const PWAInstallButton: React.FC<Props> = ({ variant = 'button' }) => {
               {isIOS ? (
                 <div className="rounded-xl bg-[#F8FAFB] p-4 border border-slate-200/80 space-y-2">
                   <p className="font-semibold text-slate-900 flex items-center gap-2">
-                    <Share className="h-4 w-4 text-[#0F766E]" />
+                    <Share className="h-4 w-4 text-[var(--brand-primary)]" />
                     No iPhone ou iPad (Safari)
                   </p>
                   <p>1. Toque no ícone <strong>Compartilhar</strong> na barra inferior do Safari.</p>
@@ -96,7 +96,7 @@ export const PWAInstallButton: React.FC<Props> = ({ variant = 'button' }) => {
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="mt-6 w-full rounded-lg bg-[#0F766E] py-3 text-sm font-semibold text-white hover:bg-[#115E59] active:bg-[#134E4A] btn-tactile"
+              className="mt-6 w-full rounded-lg bg-[var(--brand-primary)] py-3 text-sm font-semibold text-white hover:bg-[var(--brand-secondary)] active:bg-[var(--brand-secondary)] btn-tactile"
             >
               Entendi
             </button>

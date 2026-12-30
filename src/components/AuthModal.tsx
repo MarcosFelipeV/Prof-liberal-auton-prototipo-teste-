@@ -161,7 +161,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 placeholder="Ex: Maria"
-                className="w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-none"
+                className="w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--brand-primary)] focus:outline-none"
               />
             </div>
             <div>
@@ -176,7 +176,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 placeholder="Ex: Silva"
-                className="w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-none"
+                className="w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--brand-primary)] focus:outline-none"
               />
             </div>
           </div>
@@ -197,7 +197,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
                 placeholder="0000"
-                className="w-full min-h-[44px] rounded-lg border border-slate-200 bg-white pl-10 pr-4 font-mono text-base tracking-[0.4em] text-slate-900 placeholder:tracking-normal placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-none tabular-nums"
+                className="w-full min-h-[44px] rounded-lg border border-slate-200 bg-white pl-10 pr-4 font-mono text-base tracking-[0.4em] text-slate-900 placeholder:tracking-normal placeholder:text-slate-400 focus:border-[var(--brand-primary)] focus:outline-none tabular-nums"
               />
             </div>
           </div>
@@ -214,7 +214,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="(11) 99999-0000"
-                  className="w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F766E] focus:outline-none"
+                  className="w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[var(--brand-primary)] focus:outline-none"
                 />
               </div>
 
@@ -228,7 +228,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onClick={() => setRole('cliente')}
                     className={`flex items-center justify-center gap-2 min-h-[44px] rounded-lg border text-sm font-medium btn-tactile ${
                       role === 'cliente'
-                        ? 'border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]'
+                        ? 'border-[var(--brand-primary)] bg-[var(--brand-soft)] text-[var(--brand-primary)]'
                         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                     }`}
                   >
@@ -240,7 +240,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     onClick={() => setRole('admin')}
                     className={`flex items-center justify-center gap-2 min-h-[44px] rounded-lg border text-sm font-medium btn-tactile ${
                       role === 'admin'
-                        ? 'border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]'
+                        ? 'border-[var(--brand-primary)] bg-[var(--brand-soft)] text-[var(--brand-primary)]'
                         : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                     }`}
                   >
@@ -261,7 +261,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full min-h-[48px] rounded-lg bg-[#0F766E] px-5 py-3 text-sm font-semibold text-white hover:bg-[#115E59] active:bg-[#134E4A] disabled:opacity-60 btn-tactile"
+            className="w-full min-h-[48px] rounded-lg bg-[var(--brand-primary)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--brand-secondary)] active:bg-[var(--brand-secondary)] disabled:opacity-60 btn-tactile"
           >
             {submitting
               ? 'Verificando...'
@@ -280,7 +280,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="button"
               onClick={fillDemoAdmin}
-              className="font-semibold text-[#0F766E] hover:text-[#115E59] whitespace-nowrap shrink-0"
+              className="font-semibold text-[var(--brand-primary)] hover:text-[var(--brand-secondary)] whitespace-nowrap shrink-0"
             >
               Preencher
             </button>

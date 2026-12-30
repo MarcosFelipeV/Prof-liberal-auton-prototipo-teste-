@@ -43,19 +43,51 @@ service cloud.firestore {
       return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 
+    function isValidHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
     // 3. Entity Validation Blueprints (synced with firebase-blueprint.json)
     function isValidBusinessConfig(data) {
       return data.keys().hasAll(['name', 'openTime', 'closeTime', 'slotIntervalMinutes', 'reminderHoursBefore', 'workingDays', 'updatedAt'])
         && data.keys().hasOnly([
-          'name', 'tagline', 'specialty', 'professionalName', 'address', 'city',
+          'appName', 'name', 'tagline', 'welcomeTitle', 'welcomeMessage', 'heroBadgeText',
+          'bookingCtaText', 'specialty', 'professionalName', 'logoUrl', 'logoDisplayMode',
+          'heroImageUrl', 'promoBannerEnabled', 'promoBannerTitle', 'promoBannerText',
+          'promoBannerCta', 'promoBannerImageUrl', 'splashEnabled', 'splashImageUrl',
+          'splashSubtitle', 'splashDurationMs', 'primaryColor', 'secondaryColor',
+          'accentColor', 'backgroundColor', 'surfaceColor', 'address', 'city',
           'phone', 'secondaryPhone', 'email', 'instagram', 'openTime', 'closeTime',
-          'lunchStart', 'lunchEnd', 'slotIntervalMinutes', 'reminderHoursBefore',
-          'cancellationPolicy', 'workingDays', 'updatedAt'
+          'lunchStart', 'lunchEnd', 'businessHoursNote', 'slotIntervalMinutes',
+          'minAdvanceHours', 'maxAdvanceDays', 'cancellationHours', 'reminderHoursBefore',
+          'cancellationPolicy', 'workingDays', 'showProboHubBranding', 'updatedAt'
         ])
+        && (!('appName' in data) || (data.appName is string && data.appName.size() >= 2 && data.appName.size() <= 60))
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
-        && (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 160))
+        && (!('tagline' in data) || (data.tagline is string && data.tagline.size() <= 200))
+        && (!('welcomeTitle' in data) || (data.welcomeTitle is string && data.welcomeTitle.size() <= 120))
+        && (!('welcomeMessage' in data) || (data.welcomeMessage is string && data.welcomeMessage.size() <= 400))
+        && (!('heroBadgeText' in data) || (data.heroBadgeText is string && data.heroBadgeText.size() <= 120))
+        && (!('bookingCtaText' in data) || (data.bookingCtaText is string && data.bookingCtaText.size() <= 60))
         && (!('specialty' in data) || (data.specialty is string && data.specialty.size() <= 100))
         && (!('professionalName' in data) || (data.professionalName is string && data.professionalName.size() <= 100))
+        && (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 500))
+        && (!('logoDisplayMode' in data) || (data.logoDisplayMode is string && data.logoDisplayMode in ['ambos', 'logo', 'nome']))
+        && (!('heroImageUrl' in data) || (data.heroImageUrl is string && data.heroImageUrl.size() <= 500))
+        && (!('promoBannerEnabled' in data) || data.promoBannerEnabled is bool)
+        && (!('promoBannerTitle' in data) || (data.promoBannerTitle is string && data.promoBannerTitle.size() <= 120))
+        && (!('promoBannerText' in data) || (data.promoBannerText is string && data.promoBannerText.size() <= 240))
+        && (!('promoBannerCta' in data) || (data.promoBannerCta is string && data.promoBannerCta.size() <= 60))
+        && (!('promoBannerImageUrl' in data) || (data.promoBannerImageUrl is string && data.promoBannerImageUrl.size() <= 500))
+        && (!('splashEnabled' in data) || data.splashEnabled is bool)
+        && (!('splashImageUrl' in data) || (data.splashImageUrl is string && data.splashImageUrl.size() <= 500))
+        && (!('splashSubtitle' in data) || (data.splashSubtitle is string && data.splashSubtitle.size() <= 120))
+        && (!('splashDurationMs' in data) || (data.splashDurationMs is number && data.splashDurationMs >= 300 && data.splashDurationMs <= 5000))
+        && (!('primaryColor' in data) || isValidHexColor(data.primaryColor))
+        && (!('secondaryColor' in data) || isValidHexColor(data.secondaryColor))
+        && (!('accentColor' in data) || isValidHexColor(data.accentColor))
+        && (!('backgroundColor' in data) || isValidHexColor(data.backgroundColor))
+        && (!('surfaceColor' in data) || isValidHexColor(data.surfaceColor))
         && (!('address' in data) || (data.address is string && data.address.size() <= 240))
         && (!('city' in data) || (data.city is string && data.city.size() <= 100))
         && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
@@ -66,11 +98,16 @@ service cloud.firestore {
         && isValidTimeHHMM(data.closeTime)
         && (!('lunchStart' in data) || (data.lunchStart is string && data.lunchStart.size() <= 5))
         && (!('lunchEnd' in data) || (data.lunchEnd is string && data.lunchEnd.size() <= 5))
+        && (!('businessHoursNote' in data) || (data.businessHoursNote is string && data.businessHoursNote.size() <= 160))
         && data.slotIntervalMinutes is number && data.slotIntervalMinutes >= 10 && data.slotIntervalMinutes <= 180
+        && (!('minAdvanceHours' in data) || (data.minAdvanceHours is number && data.minAdvanceHours >= 0 && data.minAdvanceHours <= 168))
+        && (!('maxAdvanceDays' in data) || (data.maxAdvanceDays is number && data.maxAdvanceDays >= 1 && data.maxAdvanceDays <= 365))
+        && (!('cancellationHours' in data) || (data.cancellationHours is number && data.cancellationHours >= 0 && data.cancellationHours <= 168))
         && data.reminderHoursBefore is number && data.reminderHoursBefore >= 1 && data.reminderHoursBefore <= 168
-        && (!('cancellationPolicy' in data) || (data.cancellationPolicy is string && data.cancellationPolicy.size() <= 400))
+        && (!('cancellationPolicy' in data) || (data.cancellationPolicy is string && data.cancellationPolicy.size() <= 500))
         && data.workingDays is list && data.workingDays.size() <= 7
         && (data.workingDays.size() == 0 || (data.workingDays[0] is number && data.workingDays[0] >= 0 && data.workingDays[0] <= 6))
+        && (!('showProboHubBranding' in data) || data.showProboHubBranding is bool)
         && data.updatedAt == request.time;
     }
 
@@ -158,8 +195,6 @@ service cloud.firestore {
     }
 
     // 4. Collection Rules
-
-    // Public studio configuration (no PII)
     match /businessConfig/{configId} {
       allow get: if isValidId(configId);
       allow list: if true;
@@ -168,7 +203,6 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(configId);
     }
 
-    // Public services & products catalog (no PII)
     match /services/{serviceId} {
       allow get: if isValidId(serviceId);
       allow list: if true;
@@ -179,7 +213,6 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(serviceId);
     }
 
-    // Public availability mirror (strictly non-PII)
     match /bookedSlots/{slotId} {
       allow get: if isValidId(slotId);
       allow list: if true;
@@ -189,7 +222,6 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(slotId);
     }
 
-    // Public holidays / blocked dates (no PII)
     match /blockedDays/{dayId} {
       allow get: if isValidId(dayId);
       allow list: if true;
@@ -198,7 +230,6 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(dayId);
     }
 
-    // Private appointments (contains client PII & revenue data)
     match /appointments/{appointmentId} {
       allow get: if isValidId(appointmentId) && (
         isAdmin() || (isVerified() && existing().ownerUid == request.auth.uid)
@@ -225,7 +256,6 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(appointmentId);
     }
 
-    // Private user profiles (split & isolated by ownerUid)
     match /userAccounts/{accountId} {
       allow get: if isValidId(accountId) && (
         isAdmin() || (isVerified() && existing().ownerUid == request.auth.uid)
@@ -250,7 +280,6 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(accountId);
     }
 
-    // Verified admin registry (read-only self check; managed externally)
     match /admins/{uid} {
       allow get: if isValidId(uid) && isVerified() && request.auth.uid == uid;
       allow list: if false;

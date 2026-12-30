@@ -1,13 +1,108 @@
-import { Appointment, BlockedDay, BusinessConfig, ServiceItem } from '../types';
+import { Appointment, BlockedDay, BusinessConfig, ColorPreset, ServiceItem } from '../types';
 import { toISODate } from '../lib/utils';
 
 export const HERO_IMAGE = '/src/assets/images/hero_studio_reception_1798592113992.jpg';
 
+export const MEDIA_PRESETS = [
+  { label: 'Recepção', url: '/src/assets/images/hero_studio_reception_1798592113992.jpg' },
+  { label: 'Consultoria', url: '/src/assets/images/service_consultoria_1798592114724.jpg' },
+  { label: 'Bem-Estar', url: '/src/assets/images/service_bem_estar_1798592115579.jpg' },
+  { label: 'Avaliação', url: '/src/assets/images/service_avaliacao_1798592114188.jpg' },
+  { label: 'Produtos', url: '/src/assets/images/product_kit_cuidado_1798592115548.jpg' },
+];
+
+export const COLOR_PRESETS: ColorPreset[] = [
+  {
+    id: 'boutique',
+    label: 'Verde Boutique',
+    niche: 'Bem-estar, estética e consultoria',
+    primaryColor: '#0F766E',
+    secondaryColor: '#115E59',
+    accentColor: '#D97706',
+    backgroundColor: '#F8FAFB',
+    surfaceColor: '#FFFFFF',
+  },
+  {
+    id: 'clinico',
+    label: 'Azul Clínico',
+    niche: 'Saúde, odontologia e advocacia',
+    primaryColor: '#1D4ED8',
+    secondaryColor: '#1E40AF',
+    accentColor: '#0891B2',
+    backgroundColor: '#F8FAFC',
+    surfaceColor: '#FFFFFF',
+  },
+  {
+    id: 'grafite',
+    label: 'Grafite & Âmbar',
+    niche: 'Barbearia, arquitetura e oficina',
+    primaryColor: '#1E293B',
+    secondaryColor: '#0F172A',
+    accentColor: '#B45309',
+    backgroundColor: '#F4F4F5',
+    surfaceColor: '#FFFFFF',
+  },
+  {
+    id: 'ameixa',
+    label: 'Ameixa & Rosé',
+    niche: 'Salão de beleza, spa e moda',
+    primaryColor: '#831843',
+    secondaryColor: '#6B1237',
+    accentColor: '#C2410C',
+    backgroundColor: '#FAF7F8',
+    surfaceColor: '#FFFFFF',
+  },
+  {
+    id: 'esmeralda',
+    label: 'Esmeralda & Areia',
+    niche: 'Nutrição, terapias e pet shop',
+    primaryColor: '#047857',
+    secondaryColor: '#065F46',
+    accentColor: '#B45309',
+    backgroundColor: '#F7FAF8',
+    surfaceColor: '#FFFFFF',
+  },
+  {
+    id: 'indigo',
+    label: 'Índigo Executivo',
+    niche: 'Contabilidade, finanças e serviços B2B',
+    primaryColor: '#3730A3',
+    secondaryColor: '#312E81',
+    accentColor: '#0D9488',
+    backgroundColor: '#F8F9FC',
+    surfaceColor: '#FFFFFF',
+  },
+];
+
 export const DEFAULT_BUSINESS_CONFIG: BusinessConfig = {
+  appName: 'HoraNobre',
   name: 'Estúdio HoraNobre',
   tagline: 'Atendimento particular com hora marcada, conforto e pontualidade.',
+  welcomeTitle: 'Seu horário reservado em segundos',
+  welcomeMessage:
+    'Escolha seu serviço, visualize a disponibilidade real no calendário mensal e receba lembretes automáticos — sem espera e sem troca demorada de mensagens.',
+  heroBadgeText: 'Agendamento disponível 24 horas',
+  bookingCtaText: 'Agendar online agora',
   specialty: 'Consultoria, Estética & Bem-Estar',
   professionalName: 'Dra. Helena Monteiro',
+  logoUrl: '',
+  logoDisplayMode: 'ambos',
+  heroImageUrl: HERO_IMAGE,
+  promoBannerEnabled: true,
+  promoBannerTitle: 'Condição especial para primeira visita',
+  promoBannerText:
+    'Agende sua avaliação personalizada diretamente pelo aplicativo e garanta prioridade na escolha do melhor horário da semana.',
+  promoBannerCta: 'Aproveitar e agendar',
+  promoBannerImageUrl: '/src/assets/images/service_bem_estar_1798592115579.jpg',
+  splashEnabled: true,
+  splashImageUrl: '',
+  splashSubtitle: 'Preparando sua agenda exclusiva...',
+  splashDurationMs: 1200,
+  primaryColor: '#0F766E',
+  secondaryColor: '#115E59',
+  accentColor: '#D97706',
+  backgroundColor: '#F8FAFB',
+  surfaceColor: '#FFFFFF',
   address: 'Av. Paulista, 1842 — Conj. 1204, Bela Vista',
   city: 'São Paulo — SP',
   phone: '(11) 98765-4321',
@@ -18,11 +113,16 @@ export const DEFAULT_BUSINESS_CONFIG: BusinessConfig = {
   closeTime: '19:00',
   lunchStart: '12:30',
   lunchEnd: '13:30',
+  businessHoursNote: 'Sábados com atendimento reduzido mediante reserva prévia.',
   slotIntervalMinutes: 30,
+  minAdvanceHours: 0,
+  maxAdvanceDays: 90,
+  cancellationHours: 12,
   reminderHoursBefore: 24,
   cancellationPolicy:
     'Cancelamentos ou reagendamentos gratuitos com até 12 horas de antecedência diretamente pelo aplicativo, sem necessidade de ligar ou enviar mensagens.',
   workingDays: [1, 2, 3, 4, 5, 6],
+  showProboHubBranding: true,
   updatedAt: new Date().toISOString(),
 };
 
@@ -136,7 +236,6 @@ function monthDateOffset(monthsAgo: number, day: number): string {
 export function buildSeedAppointments(): Appointment[] {
   const nowIso = new Date().toISOString();
   const base: Omit<Appointment, 'id' | 'ownerUid' | 'createdAt' | 'updatedAt'>[] = [
-    // Current upcoming appointments (triggers real calendar + automatic reminders!)
     {
       userKey: 'camila_ferreira',
       clientName: 'Camila Ferreira',
@@ -233,7 +332,6 @@ export function buildSeedAppointments(): Appointment[] {
       reminderSent: false,
       notes: '',
     },
-    // Recent completed in current month
     {
       userKey: 'fernanda_lima',
       clientName: 'Fernanda Lima',
@@ -282,7 +380,6 @@ export function buildSeedAppointments(): Appointment[] {
       reminderSent: true,
       notes: '',
     },
-    // Previous months history for rich written & graphical revenue reports
     {
       userKey: 'beatriz_nunes',
       clientName: 'Beatriz Nunes',

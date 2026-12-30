@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BellRing, CalendarPlus, CheckCircle2, Clock } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
@@ -36,6 +36,20 @@ export const BookingView: React.FC<BookingViewProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState<Appointment | null>(null);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (preselectedServiceId && activeServices.some((s) => s.id === preselectedServiceId)) {
+      setSelectedServiceId(preselectedServiceId);
+      setSelectedTime('');
+    }
+  }, [preselectedServiceId, activeServices]);
+
+  useEffect(() => {
+    if (session) {
+      setClientName((prev) => prev || session.fullName);
+      setClientPhone((prev) => prev || session.phone || '');
+    }
+  }, [session]);
 
   const selectedService: ServiceItem | null = useMemo(
     () => activeServices.find((s) => s.id === selectedServiceId) || activeServices[0] || null,
@@ -89,7 +103,7 @@ export const BookingView: React.FC<BookingViewProps> = ({
     return (
       <div className="mx-auto max-w-2xl px-4 sm:px-6 pt-10">
         <div className="rounded-2xl border border-slate-200 bg-white p-7 sm:p-10 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#F0FDFA] text-[#0F766E]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--brand-soft)] text-[var(--brand-primary)]">
             <CheckCircle2 className="h-8 w-8" />
           </div>
           <h2 className="mt-4 font-display text-2xl sm:text-3xl font-semibold text-slate-900">
@@ -118,7 +132,7 @@ export const BookingView: React.FC<BookingViewProps> = ({
             </div>
             <div className="flex justify-between gap-4 pt-2 border-t border-slate-200">
               <span className="text-slate-500">Valor</span>
-              <span className="font-mono font-semibold text-[#0F766E] tabular-nums">
+              <span className="font-mono font-semibold text-[var(--brand-primary)] tabular-nums">
                 {formatBRL(confirmed.price)}
               </span>
             </div>
@@ -128,7 +142,7 @@ export const BookingView: React.FC<BookingViewProps> = ({
             <button
               type="button"
               onClick={() => downloadICSReminder(confirmed, businessConfig)}
-              className="inline-flex items-center justify-center gap-2 min-h-[48px] rounded-lg bg-[#0F766E] px-5 py-3 text-sm font-semibold text-white hover:bg-[#115E59] active:bg-[#134E4A] btn-tactile"
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] rounded-lg bg-[var(--brand-primary)] px-5 py-3 text-sm font-semibold text-white hover:bg-[var(--brand-secondary)] active:bg-[var(--brand-secondary)] btn-tactile"
             >
               <CalendarPlus className="h-4 w-4" />
               Salvar no meu calendário
@@ -149,7 +163,7 @@ export const BookingView: React.FC<BookingViewProps> = ({
               setSelectedTime('');
               setNotes('');
             }}
-            className="mt-4 text-xs font-medium text-[#0F766E] hover:underline"
+            className="mt-4 text-xs font-medium text-[var(--brand-primary)] hover:underline"
           >
             Fazer outro agendamento
           </button>
@@ -189,8 +203,8 @@ export const BookingView: React.FC<BookingViewProps> = ({
                     }}
                     className={`group flex items-center gap-3 rounded-xl border p-3 text-left btn-tactile ${
                       isSelected
-                        ? 'border-[#0F766E] bg-[#F0FDFA] shadow-sm'
-                        : 'border-slate-200 bg-white hover:border-[#0F766E]/60 hover:bg-slate-50'
+                        ? 'border-[var(--brand-primary)] bg-[var(--brand-soft)] shadow-sm'
+                        : 'border-slate-200 bg-white hover:border-[var(--brand-soft-border)] hover:bg-slate-50'
                     }`}
                   >
                     <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">
@@ -207,7 +221,7 @@ export const BookingView: React.FC<BookingViewProps> = ({
                       <p className="mt-0.5 text-xs text-slate-500">
                         {item.kind === 'produto' ? 'Retirada' : `${item.durationMinutes} min`}
                         <span aria-hidden="true"> · </span>
-                        <span className="font-mono font-semibold text-[#0F766E] tabular-nums">
+                        <span className="font-mono font-semibold text-[var(--brand-primary)] tabular-nums">
                           {formatBRL(item.price)}
                         </span>
                       </p>
@@ -262,9 +276,9 @@ export const BookingView: React.FC<BookingViewProps> = ({
                       onClick={() => setSelectedTime(slot.time)}
                       className={`min-h-[46px] rounded-lg border font-mono text-sm tabular-nums btn-tactile ${
                         isPicked
-                          ? 'border-[#0F766E] bg-[#0F766E] text-white font-semibold shadow-sm'
+                          ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white font-semibold shadow-sm'
                           : slot.available
-                            ? 'border-slate-200 bg-white text-slate-800 hover:border-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#0F766E] active:bg-[#CCFBF1]'
+                            ? 'border-slate-200 bg-white text-slate-800 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-soft)] hover:text-[var(--brand-primary)] active:bg-[var(--brand-soft)]'
                             : 'border-slate-100 bg-slate-50 text-slate-300 line-through cursor-not-allowed'
                       }`}
                     >
@@ -284,7 +298,7 @@ export const BookingView: React.FC<BookingViewProps> = ({
               04. Seus dados e confirmação
             </h2>
             <p className="mt-1 text-xs text-slate-500 flex items-center gap-1.5">
-              <BellRing className="h-3.5 w-3.5 text-[#0F766E]" />
+              <BellRing className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
               Lembrete automático programado para {businessConfig.reminderHoursBefore}h antes.
             </p>
           </div>
@@ -305,13 +319,13 @@ export const BookingView: React.FC<BookingViewProps> = ({
             <div className="flex justify-between gap-3">
               <span className="text-slate-500">Horário</span>
               <span className="font-mono font-semibold text-slate-900 tabular-nums flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-[#0F766E]" />
+                <Clock className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
                 {selectedTime || 'Selecione um horário'}
               </span>
             </div>
             <div className="flex justify-between gap-3 pt-2 border-t border-slate-200">
               <span className="text-slate-600 font-medium">Total estimado</span>
-              <span className="font-mono text-lg font-semibold text-[#0F766E] tabular-nums">
+              <span className="font-mono text-lg font-semibold text-[var(--brand-primary)] tabular-nums">
                 {formatBRL(selectedService?.price || 0)}
               </span>
             </div>
@@ -329,7 +343,7 @@ export const BookingView: React.FC<BookingViewProps> = ({
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 placeholder="Nome e sobrenome"
-                className="w-full min-h-[44px] rounded-lg border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-[#0F766E] focus:outline-none"
+                className="w-full min-h-[44px] rounded-lg border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-[var(--brand-primary)] focus:outline-none"
               />
             </div>
 
@@ -344,7 +358,7 @@ export const BookingView: React.FC<BookingViewProps> = ({
                 value={clientPhone}
                 onChange={(e) => setClientPhone(e.target.value)}
                 placeholder="(11) 99999-0000"
-                className="w-full min-h-[44px] rounded-lg border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-[#0F766E] focus:outline-none"
+                className="w-full min-h-[44px] rounded-lg border border-slate-200 px-3.5 text-sm text-slate-900 focus:border-[var(--brand-primary)] focus:outline-none"
               />
             </div>
 
@@ -359,7 +373,7 @@ export const BookingView: React.FC<BookingViewProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Alguma preferência ou dúvida antes do atendimento?"
-                className="w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0F766E] focus:outline-none"
+                className="w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[var(--brand-primary)] focus:outline-none"
               />
             </div>
           </div>
@@ -373,7 +387,7 @@ export const BookingView: React.FC<BookingViewProps> = ({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full min-h-[50px] rounded-lg bg-[#0F766E] px-5 py-3.5 text-sm font-semibold text-white hover:bg-[#115E59] active:bg-[#134E4A] disabled:opacity-60 shadow-sm btn-tactile"
+            className="w-full min-h-[50px] rounded-lg bg-[var(--brand-primary)] px-5 py-3.5 text-sm font-semibold text-white hover:bg-[var(--brand-secondary)] active:bg-[var(--brand-secondary)] disabled:opacity-60 shadow-sm btn-tactile"
           >
             {submitting ? 'Confirmando...' : 'Confirmar agendamento'}
           </button>

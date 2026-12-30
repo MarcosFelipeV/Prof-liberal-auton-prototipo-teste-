@@ -9,6 +9,8 @@ import { MyBookingsView, RemindersView } from './components/ClientBookingsAndRem
 import { AdminDashboard } from './components/AdminDashboard';
 import { AuthModal } from './components/AuthModal';
 import { OfflineBanner } from './components/PWAInstallButton';
+import { SplashScreen } from './components/SplashScreen';
+import { SafeImage } from './components/SafeImage';
 import { AppView, ServiceItem, UserRole } from './types';
 
 const AppShell: React.FC = () => {
@@ -18,6 +20,7 @@ const AppShell: React.FC = () => {
   const [authOpen, setAuthOpen] = useState(false);
   const [authDefaultRole, setAuthDefaultRole] = useState<UserRole>('cliente');
   const [authDefaultTab, setAuthDefaultTab] = useState<'entrar' | 'cadastrar'>('entrar');
+  const [splashDone, setSplashDone] = useState(false);
 
   const navigate = (next: AppView) => {
     setView(next);
@@ -51,21 +54,50 @@ const AppShell: React.FC = () => {
     { id: 'admin', label: 'Painel', icon: <ShieldCheck className="h-5 w-5" /> },
   ];
 
+  const showLogo =
+    Boolean(businessConfig.logoUrl) &&
+    (businessConfig.logoDisplayMode === 'logo' || businessConfig.logoDisplayMode === 'ambos');
+  const showName =
+    !businessConfig.logoUrl ||
+    businessConfig.logoDisplayMode === 'nome' ||
+    businessConfig.logoDisplayMode === 'ambos';
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFB] text-[#0F172A] pb-16 md:pb-0">
-      {/* Top ProboHub prototype notice requested by user */}
-      <ProboHubTopNotice />
+    <div
+      className="min-h-screen flex flex-col text-[#0F172A] pb-16 md:pb-0"
+      style={{ backgroundColor: 'var(--brand-bg)' }}
+    >
+      {/* Customizable loading / splash screen */}
+      {businessConfig.splashEnabled && !splashDone && (
+        <SplashScreen config={businessConfig} onFinish={() => setSplashDone(true)} />
+      )}
+
+      {/* ProboHub top prototype notice (toggleable by buyer after purchase) */}
+      {businessConfig.showProboHubBranding && <ProboHubTopNotice />}
 
       {/* Clean 3-Zone Top Navigation Header */}
       <header className="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur-md border-b border-slate-200/90">
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-8 px-4 sm:px-6">
-          {/* Zone 1: Single-line Brand wordmark */}
+          {/* Zone 1: Customizable Brand logo / wordmark */}
           <button
             type="button"
             onClick={() => navigate('inicio')}
-            className="font-display text-xl font-bold tracking-tight text-slate-900 hover:text-[#0F766E] transition-colors whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-slate-900 hover:text-brand transition-colors whitespace-nowrap shrink-0"
           >
-            HoraNobre
+            {showLogo && (
+              <span className="h-8 w-8 overflow-hidden rounded-md shrink-0 flex items-center justify-center">
+                <SafeImage
+                  src={businessConfig.logoUrl}
+                  alt={businessConfig.appName || businessConfig.name}
+                  className="h-full w-full object-contain"
+                />
+              </span>
+            )}
+            {showName && (
+              <span className="whitespace-nowrap truncate max-w-[180px] sm:max-w-[240px]">
+                {businessConfig.appName || businessConfig.name}
+              </span>
+            )}
           </button>
 
           {/* Zone 2: Clean single-line nav links */}
@@ -77,13 +109,13 @@ const AppShell: React.FC = () => {
                 onClick={() => navigate(item.id)}
                 className={`relative py-1 transition-colors whitespace-nowrap shrink-0 ${
                   view === item.id
-                    ? 'text-[#0F766E] font-semibold'
+                    ? 'text-brand font-semibold'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {item.label}
                 {view === item.id && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#0F766E]" />
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-brand" />
                 )}
               </button>
             ))}
@@ -105,7 +137,7 @@ const AppShell: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openAuth('cliente', 'entrar')}
-                className="rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#115E59] active:bg-[#134E4A] btn-tactile whitespace-nowrap shrink-0"
+                className="rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-white btn-tactile whitespace-nowrap shrink-0"
               >
                 Entrar
               </button>
@@ -142,11 +174,11 @@ const AppShell: React.FC = () => {
         )}
       </main>
 
-      {/* Final ProboHub multi-colored spotlight block */}
-      <ProboHubFooterSpotlight />
+      {/* Final ProboHub multi-colored spotlight block (toggleable by buyer after purchase) */}
+      {businessConfig.showProboHubBranding && <ProboHubFooterSpotlight />}
 
       {/* Quiet Footer */}
-      <footer className="bg-[#08121E] text-slate-400 border-t border-slate-800/80 px-4 py-6 text-center text-xs">
+      <footer className="mt-auto bg-[#08121E] text-slate-400 border-t border-slate-800/80 px-4 py-6 text-center text-xs">
         <p>
           © {new Date().getFullYear()} {businessConfig.name} · Todos os direitos reservados
         </p>
@@ -165,7 +197,7 @@ const AppShell: React.FC = () => {
               type="button"
               onClick={() => navigate(item.id)}
               className={`flex flex-col items-center justify-center h-full gap-0.5 btn-tactile ${
-                active ? 'text-[#0F766E]' : 'text-slate-500 active:text-slate-900'
+                active ? 'text-brand' : 'text-slate-500 active:text-slate-900'
               }`}
             >
               {item.icon}
@@ -200,7 +232,7 @@ const AppShell: React.FC = () => {
               ? 'bg-red-700'
               : toast.tone === 'info'
                 ? 'bg-slate-800'
-                : 'bg-[#0F766E]'
+                : 'bg-brand'
           }`}
         >
           {toast.message}

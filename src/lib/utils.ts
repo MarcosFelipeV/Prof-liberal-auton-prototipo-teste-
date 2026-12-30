@@ -93,6 +93,9 @@ export function generateAvailableSlots(
   const now = new Date();
   const todayISO = toISODate(now);
   const currentMin = now.getHours() * 60 + now.getMinutes();
+  const minAdvMin = Math.max(0, Number(config.minAdvanceHours) || 0) * 60;
+  const maxAdvDays = Math.max(1, Number(config.maxAdvanceDays) || 90);
+  const diffDays = Math.round((dt.getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0).getTime()) / (1000 * 60 * 60 * 24));
 
   const busyIntervals = appointments
     .filter((a) => a.date === dateISO && a.status !== 'cancelado' && a.itemKind === 'servico')
@@ -102,6 +105,10 @@ export function generateAvailableSlots(
     });
 
   const slots: { time: string; available: boolean; reason?: string }[] = [];
+
+  if (diffDays > maxAdvDays) {
+    return [];
+  }
 
   for (let start = openMin; start + dur <= closeMin; start += interval) {
     const end = start + dur;
@@ -116,8 +123,21 @@ export function generateAvailableSlots(
       continue;
     }
 
-    if (dateISO === todayISO && start <= currentMin + 15) {
+    if (dateISO === todayISO && start <= currentMin + Math.max(15, minAdvMin)) {
       slots.push({ time, available: false, reason: 'passado' });
+      continue;
+    }
+
+    const slotDateTime = new Date(
+      dt.getFullYear(),
+      dt.getMonth(),
+      dt.getDate(),
+      Math.floor(start / 60),
+      start % 60,
+      0,
+    ).getTime();
+    if (minAdvMin > 0 && slotDateTime < now.getTime() + minAdvMin * 60000) {
+      slots.push({ time, available: false, reason: 'antecedencia' });
       continue;
     }
 

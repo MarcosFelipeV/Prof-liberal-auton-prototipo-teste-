@@ -133,21 +133,21 @@ export const MonthlyCalendar: React.FC<MonthlyCalendarProps> = ({
               onClick={() => onSelectDate(cell.dateISO!)}
               className={`relative flex flex-col items-center justify-center h-11 sm:h-12 rounded-xl text-sm font-mono tabular-nums btn-tactile ${
                 isSelected
-                  ? 'bg-[#0F766E] text-white font-semibold shadow-sm'
+                  ? 'bg-[var(--brand-primary)] text-white font-semibold shadow-sm'
                   : disabled
                     ? 'bg-slate-50 text-slate-300 cursor-not-allowed line-through'
                     : isBlocked
                       ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
                       : isToday
-                        ? 'bg-[#F0FDFA] text-[#0F766E] font-semibold border border-[#0F766E]/40 hover:bg-[#CCFBF1]'
-                        : 'bg-white text-slate-800 border border-slate-100 hover:border-[#0F766E] hover:bg-[#F0FDFA] hover:text-[#0F766E] active:bg-[#CCFBF1]'
+                        ? 'bg-[var(--brand-soft)] text-[var(--brand-primary)] font-semibold border border-[var(--brand-soft-border)] hover:bg-[var(--brand-soft)]'
+                        : 'bg-white text-slate-800 border border-slate-100 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-soft)] hover:text-[var(--brand-primary)] active:bg-[var(--brand-soft)]'
               }`}
             >
               <span>{cell.day}</span>
               {showCounts && count > 0 && (
                 <span
                   className={`text-[10px] leading-none font-sans font-semibold mt-0.5 ${
-                    isSelected ? 'text-[#FDE68A]' : 'text-[#0F766E]'
+                    isSelected ? 'text-[#FDE68A]' : 'text-[var(--brand-primary)]'
                   }`}
                 >
                   {count}

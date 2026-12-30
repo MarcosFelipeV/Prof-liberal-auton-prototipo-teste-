@@ -21,8 +21,10 @@ import {
   Edit3,
   Eye,
   EyeOff,
+  FileText,
   LayoutDashboard,
   Lock,
+  Palette,
   Plus,
   RotateCcw,
   Save,
@@ -41,9 +43,11 @@ import {
   getDayNameShort,
   toISODate,
 } from '../lib/utils';
+import { generateAdminManualPDF } from '../lib/manualPdf';
 import { AdminTab, AppointmentStatus, BusinessConfig, ItemKind, ServiceItem } from '../types';
 import { MonthlyCalendar } from './MonthlyCalendar';
 import { SafeImage } from './SafeImage';
+import { BrandingPanel } from './BrandingPanel';
 
 const IMAGE_PRESETS = [
   { label: 'Consultoria', url: '/src/assets/images/service_consultoria_1798592114724.jpg' },
@@ -53,7 +57,7 @@ const IMAGE_PRESETS = [
   { label: 'Recepção', url: '/src/assets/images/hero_studio_reception_1798592113992.jpg' },
 ];
 
-const CHART_COLORS = ['#0F766E', '#0D9488', '#D97706', '#2563EB', '#475569', '#059669'];
+const CHART_COLORS = ['var(--brand-primary)', '#0D9488', '#D97706', '#2563EB', '#475569', '#059669'];
 
 const STATUS_TEXT: Record<AppointmentStatus, string> = {
   confirmado: 'Confirmado',
@@ -88,6 +92,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
     loginWithGoogle,
     syncDemoToCloud,
     resetPrototypeData,
+    showToast,
   } = useApp();
 
   const [tab, setTab] = useState<AdminTab>('visao');
@@ -240,7 +245,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
     return (
       <div className="mx-auto max-w-xl px-4 sm:px-6 pt-12">
         <div className="rounded-2xl border border-slate-200 bg-white p-8 sm:p-10 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#F0FDFA] text-[#0F766E]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--brand-soft)] text-[var(--brand-primary)]">
             <Lock className="h-6 w-6" />
           </div>
           <h1 className="mt-4 font-display text-2xl sm:text-3xl font-semibold text-slate-900">
@@ -256,7 +261,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
           <button
             type="button"
             onClick={onRequestAdminAuth}
-            className="mt-6 min-h-[48px] rounded-lg bg-[#0F766E] px-6 py-3 text-sm font-semibold text-white hover:bg-[#115E59] active:bg-[#134E4A] btn-tactile"
+            className="mt-6 min-h-[48px] rounded-lg bg-[var(--brand-primary)] px-6 py-3 text-sm font-semibold text-white hover:bg-[var(--brand-secondary)] active:bg-[var(--brand-secondary)] btn-tactile"
           >
             Acessar painel administrativo
           </button>
@@ -321,12 +326,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
     });
   };
 
+  const handleDownloadManual = () => {
+    try {
+      generateAdminManualPDF(businessConfig, services.length);
+      showToast('Manual PDF personalizado gerado com sucesso!');
+    } catch (err) {
+      console.error('Erro ao gerar PDF:', err);
+      showToast('Não foi possível gerar o PDF neste navegador.', 'error');
+    }
+  };
+
   const navItems: { id: AdminTab; label: string; icon: React.ReactNode }[] = [
     { id: 'visao', label: 'Visão geral', icon: <LayoutDashboard className="h-4 w-4" /> },
     { id: 'agenda', label: 'Agenda', icon: <Calendar className="h-4 w-4" /> },
     { id: 'faturamento', label: 'Faturamento', icon: <BarChart3 className="h-4 w-4" /> },
     { id: 'catalogo', label: 'Catálogo', icon: <ShoppingBag className="h-4 w-4" /> },
     { id: 'lembretes', label: 'Lembretes', icon: <BellRing className="h-4 w-4" /> },
+    { id: 'personalizar', label: 'Personalizar', icon: <Palette className="h-4 w-4" /> },
     { id: 'configuracoes', label: 'Configurações', icon: <Settings className="h-4 w-4" /> },
   ];
 
@@ -334,7 +350,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
     <div className="mx-auto max-w-7xl px-4 sm:px-6 pt-6 sm:pt-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
         <div>
-          <p className="text-xs font-medium text-[#0F766E]">
+          <p className="text-xs font-medium text-brand">
             Painel de gerenciamento · {session.fullName}
           </p>
           <h1 className="mt-1 font-display text-2xl sm:text-3xl font-semibold text-slate-900">
@@ -344,8 +360,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={handleDownloadManual}
+            className="inline-flex items-center gap-1.5 min-h-[42px] rounded-lg border border-brand-soft bg-brand-soft px-4 py-2 text-xs font-semibold text-brand hover:opacity-90 btn-tactile whitespace-nowrap"
+          >
+            <FileText className="h-4 w-4" />
+            Manual PDF
+          </button>
+          <button
+            type="button"
             onClick={openNewService}
-            className="inline-flex items-center gap-1.5 min-h-[42px] rounded-lg bg-[#0F766E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#115E59] active:bg-[#134E4A] btn-tactile whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 min-h-[42px] rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-white btn-tactile whitespace-nowrap"
           >
             <Plus className="h-4 w-4" />
             Novo item
@@ -363,7 +387,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
 
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Sidebar Navigation */}
-        <aside className="lg:col-span-3">
+        <aside className="lg:col-span-3 space-y-2">
           <nav className="flex lg:flex-col gap-1 overflow-x-auto pb-2 lg:pb-0">
             {navItems.map((item) => (
               <button
@@ -372,7 +396,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                 onClick={() => setTab(item.id)}
                 className={`flex items-center gap-2.5 min-h-[44px] rounded-lg px-3.5 py-2.5 text-sm font-medium whitespace-nowrap shrink-0 btn-tactile ${
                   tab === item.id
-                    ? 'bg-[#0F766E] text-white shadow-sm'
+                    ? 'bg-brand text-white shadow-sm'
                     : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
@@ -381,6 +405,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
               </button>
             ))}
           </nav>
+
+          <div className="pt-2 lg:pt-3 lg:border-t border-slate-200">
+            <button
+              type="button"
+              onClick={handleDownloadManual}
+              className="w-full inline-flex items-center justify-center lg:justify-start gap-2.5 min-h-[44px] rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-brand hover:bg-brand-soft btn-tactile whitespace-nowrap"
+            >
+              <FileText className="h-4 w-4 shrink-0" />
+              <span>Baixar Manual PDF</span>
+            </button>
+          </div>
         </aside>
 
         {/* Main Workspace */}
@@ -391,7 +426,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="rounded-2xl border border-slate-200 bg-white p-5">
                   <p className="text-xs font-medium text-slate-500">Recebido no mês</p>
-                  <p className="mt-2 font-mono text-2xl font-semibold text-[#0F766E] tabular-nums">
+                  <p className="mt-2 font-mono text-2xl font-semibold text-[var(--brand-primary)] tabular-nums">
                     {formatBRL(currentMonthStats.recebido)}
                   </p>
                 </div>
@@ -423,7 +458,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                   <button
                     type="button"
                     onClick={() => setTab('faturamento')}
-                    className="text-xs font-semibold text-[#0F766E] hover:underline"
+                    className="text-xs font-semibold text-[var(--brand-primary)] hover:underline"
                   >
                     Ver relatório completo
                   </button>
@@ -446,8 +481,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                           fontSize: '12px',
                         }}
                       />
-                      <Bar dataKey="recebido" name="Recebido" fill="#0F766E" radius={[6, 6, 0, 0]} />
-                      <Bar dataKey="previsto" name="Previsto" fill="#D97706" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="recebido" name="Recebido" fill={businessConfig.primaryColor} radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="previsto" name="Previsto" fill={businessConfig.accentColor} radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -488,7 +523,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <p className="font-mono text-sm font-semibold text-[#0F766E] tabular-nums">
+                              <p className="font-mono text-sm font-semibold text-[var(--brand-primary)] tabular-nums">
                                 {apt.time} · {formatBRL(apt.price)}
                               </p>
                               <p className="text-sm font-semibold text-slate-900">{apt.clientName}</p>
@@ -509,7 +544,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                               <button
                                 type="button"
                                 onClick={() => updateAppointmentStatus(apt.id, 'concluido')}
-                                className="rounded-md bg-[#0F766E] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-[#115E59] btn-tactile"
+                                className="rounded-md bg-[var(--brand-primary)] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-[var(--brand-secondary)] btn-tactile"
                               >
                                 Concluir
                               </button>
@@ -642,7 +677,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                   No recorte selecionado foram contabilizados{' '}
                   <strong className="font-mono tabular-nums">{ledgerSummary.countValid}</strong> atendimentos e vendas, somando faturamento bruto de{' '}
                   <strong className="font-mono text-slate-900 tabular-nums">{formatBRL(ledgerSummary.total)}</strong>. Desse total,{' '}
-                  <strong className="font-mono text-[#0F766E] tabular-nums">{formatBRL(ledgerSummary.recebido)}</strong> já foram recebidos e{' '}
+                  <strong className="font-mono text-[var(--brand-primary)] tabular-nums">{formatBRL(ledgerSummary.recebido)}</strong> já foram recebidos e{' '}
                   <strong className="font-mono text-amber-700 tabular-nums">{formatBRL(ledgerSummary.pendente)}</strong> seguem a receber. Ticket médio atual:{' '}
                   <strong className="font-mono text-slate-900 tabular-nums">{formatBRL(ledgerSummary.ticketMedio)}</strong> (Serviços:{' '}
                   <span className="font-mono tabular-nums">{formatBRL(ledgerSummary.servicos)}</span> · Produtos:{' '}
@@ -658,7 +693,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                   </div>
                   <div>
                     <p className="text-xs text-slate-500">Recebido em caixa</p>
-                    <p className="mt-1 font-mono text-xl font-semibold text-[#0F766E] tabular-nums">
+                    <p className="mt-1 font-mono text-xl font-semibold text-[var(--brand-primary)] tabular-nums">
                       {formatBRL(ledgerSummary.recebido)}
                     </p>
                   </div>
@@ -690,8 +725,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                         <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#475569' }} />
                         <YAxis tickFormatter={(v) => `R$${v}`} tick={{ fontSize: 11, fill: '#475569' }} width={64} />
                         <Tooltip formatter={(v) => formatBRL(Number(v) || 0)} />
-                        <Bar dataKey="recebido" name="Recebido" fill="#0F766E" radius={[6, 6, 0, 0]} />
-                        <Bar dataKey="previsto" name="Previsto" fill="#D97706" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="recebido" name="Recebido" fill={businessConfig.primaryColor} radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="previsto" name="Previsto" fill={businessConfig.accentColor} radius={[6, 6, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -767,7 +802,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                               type="button"
                               onClick={() => toggleAppointmentPayment(a.id)}
                               className={`text-xs font-semibold hover:underline ${
-                                a.paymentStatus === 'pago' ? 'text-[#0F766E]' : 'text-amber-700'
+                                a.paymentStatus === 'pago' ? 'text-[var(--brand-primary)]' : 'text-amber-700'
                               }`}
                             >
                               {a.paymentStatus === 'pago' ? 'Pago' : 'Pendente'}
@@ -795,7 +830,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                 <button
                   type="button"
                   onClick={openNewService}
-                  className="inline-flex items-center gap-1.5 min-h-[42px] rounded-lg bg-[#0F766E] px-4 text-xs font-semibold text-white hover:bg-[#115E59] btn-tactile"
+                  className="inline-flex items-center gap-1.5 min-h-[42px] rounded-lg bg-[var(--brand-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--brand-secondary)] btn-tactile"
                 >
                   <Plus className="h-4 w-4" />
                   Adicionar item
@@ -805,7 +840,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
               {showServiceForm && (
                 <form
                   onSubmit={handleSaveService}
-                  className="rounded-2xl border border-[#0F766E]/40 bg-white p-5 sm:p-6 space-y-4"
+                  className="rounded-2xl border border-[var(--brand-soft-border)] bg-white p-5 sm:p-6 space-y-4"
                 >
                   <h3 className="font-display text-lg font-semibold text-slate-900">
                     {editingServiceId ? 'Editar item do catálogo' : 'Cadastrar serviço ou produto'}
@@ -899,7 +934,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                           onClick={() => setSrvImage(p.url)}
                           className={`rounded-md border px-3 py-1.5 text-xs font-medium btn-tactile ${
                             srvImage === p.url
-                              ? 'border-[#0F766E] bg-[#F0FDFA] text-[#0F766E]'
+                              ? 'border-[var(--brand-primary)] bg-[var(--brand-soft)] text-[var(--brand-primary)]'
                               : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                           }`}
                         >
@@ -926,7 +961,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                     </button>
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 min-h-[42px] rounded-lg bg-[#0F766E] px-5 text-xs font-semibold text-white hover:bg-[#115E59] btn-tactile"
+                      className="inline-flex items-center gap-1.5 min-h-[42px] rounded-lg bg-[var(--brand-primary)] px-5 text-xs font-semibold text-white hover:bg-[var(--brand-secondary)] btn-tactile"
                     >
                       <Save className="h-4 w-4" />
                       Salvar item
@@ -953,7 +988,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                           {item.category} · {item.active ? 'Visível' : 'Oculto'}
                         </p>
                         <h3 className="font-semibold text-slate-900 truncate">{item.name}</h3>
-                        <p className="font-mono text-sm font-semibold text-[#0F766E] tabular-nums">
+                        <p className="font-mono text-sm font-semibold text-[var(--brand-primary)] tabular-nums">
                           {formatBRL(item.price)}
                         </p>
                       </div>
@@ -961,7 +996,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                         <button
                           type="button"
                           onClick={() => openEditService(item)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-[#0F766E]"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-[var(--brand-primary)]"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                           Editar
@@ -1006,7 +1041,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                   <button
                     type="button"
                     onClick={() => sendAllPendingReminders()}
-                    className="inline-flex items-center justify-center gap-2 min-h-[42px] rounded-lg bg-[#0F766E] px-4 text-xs font-semibold text-white hover:bg-[#115E59] btn-tactile whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 min-h-[42px] rounded-lg bg-[var(--brand-primary)] px-4 text-xs font-semibold text-white hover:bg-[var(--brand-secondary)] btn-tactile whitespace-nowrap"
                   >
                     <Send className="h-3.5 w-3.5" />
                     Disparar pendentes ({pendingReminders.length})
@@ -1015,7 +1050,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
               </div>
 
               {pendingReminders.length === 0 ? (
-                <div className="rounded-xl bg-[#F0FDFA] border border-[#0F766E]/20 p-6 text-sm text-[#0F766E] flex items-center gap-2">
+                <div className="rounded-xl bg-[var(--brand-soft)] border border-[var(--brand-soft-border)] p-6 text-sm text-[var(--brand-primary)] flex items-center gap-2">
                   <Check className="h-4 w-4 shrink-0" />
                   Todos os clientes com horários futuros já receberam lembrete.
                 </div>
@@ -1036,7 +1071,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                       <button
                         type="button"
                         onClick={() => markReminderSent(apt.id)}
-                        className="inline-flex items-center justify-center gap-1.5 min-h-[38px] rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:border-[#0F766E] hover:text-[#0F766E] btn-tactile whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1.5 min-h-[38px] rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] btn-tactile whitespace-nowrap"
                       >
                         <Send className="h-3.5 w-3.5" />
                         Enviar agora
@@ -1047,6 +1082,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
               )}
             </div>
           )}
+
+          {/* PERSONALIZAR (WHITE-LABEL BRANDING) TAB */}
+          {tab === 'personalizar' && <BrandingPanel />}
 
           {/* BUSINESS SETTINGS TAB */}
           {tab === 'configuracoes' && (
@@ -1255,7 +1293,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                           onClick={() => toggleWorkingDay(d)}
                           className={`min-h-[40px] min-w-[56px] rounded-lg border px-3 text-xs font-semibold btn-tactile ${
                             active
-                              ? 'border-[#0F766E] bg-[#0F766E] text-white'
+                              ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white'
                               : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                           }`}
                         >
@@ -1264,6 +1302,67 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                       );
                     })}
                   </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Antecedência mínima (horas)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={168}
+                      value={cfgDraft.minAdvanceHours}
+                      onChange={(e) =>
+                        setCfgDraft({ ...cfgDraft, minAdvanceHours: Number(e.target.value) })
+                      }
+                      className="w-full min-h-[42px] rounded-lg border border-slate-200 px-3 font-mono text-sm tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Agenda aberta até (dias)
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={365}
+                      value={cfgDraft.maxAdvanceDays}
+                      onChange={(e) =>
+                        setCfgDraft({ ...cfgDraft, maxAdvanceDays: Number(e.target.value) })
+                      }
+                      className="w-full min-h-[42px] rounded-lg border border-slate-200 px-3 font-mono text-sm tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      Prazo cancelamento (horas)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={168}
+                      value={cfgDraft.cancellationHours}
+                      onChange={(e) =>
+                        setCfgDraft({ ...cfgDraft, cancellationHours: Number(e.target.value) })
+                      }
+                      className="w-full min-h-[42px] rounded-lg border border-slate-200 px-3 font-mono text-sm tabular-nums"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    Observação de horários (exibida na capa)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={160}
+                    value={cfgDraft.businessHoursNote}
+                    onChange={(e) => setCfgDraft({ ...cfgDraft, businessHoursNote: e.target.value })}
+                    className="w-full min-h-[42px] rounded-lg border border-slate-200 px-3 text-sm"
+                  />
                 </div>
 
                 <div>
@@ -1287,7 +1386,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                       onClick={() => syncDemoToCloud()}
                       className="inline-flex items-center gap-1.5 min-h-[42px] rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 btn-tactile"
                     >
-                      <CloudUpload className="h-4 w-4 text-[#0F766E]" />
+                      <CloudUpload className="h-4 w-4 text-[var(--brand-primary)]" />
                       Sincronizar com Firestore
                     </button>
                   ) : (
@@ -1296,7 +1395,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
                       onClick={() => loginWithGoogle()}
                       className="inline-flex items-center gap-1.5 min-h-[42px] rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 btn-tactile"
                     >
-                      <CloudUpload className="h-4 w-4 text-[#0F766E]" />
+                      <CloudUpload className="h-4 w-4 text-[var(--brand-primary)]" />
                       Conectar Google p/ nuvem
                     </button>
                   )}
@@ -1313,7 +1412,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onRequestAdminAu
 
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 min-h-[44px] rounded-lg bg-[#0F766E] px-6 text-sm font-semibold text-white hover:bg-[#115E59] active:bg-[#134E4A] btn-tactile"
+                  className="inline-flex items-center gap-2 min-h-[44px] rounded-lg bg-[var(--brand-primary)] px-6 text-sm font-semibold text-white hover:bg-[var(--brand-secondary)] active:bg-[var(--brand-secondary)] btn-tactile"
                 >
                   <Save className="h-4 w-4" />
                   Salvar configurações

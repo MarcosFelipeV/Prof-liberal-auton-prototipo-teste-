@@ -129,9 +129,10 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [businessConfig, setBusinessConfig] = useState<BusinessConfig>(() =>
-    readStorage(STORAGE_KEYS.config, DEFAULT_BUSINESS_CONFIG),
-  );
+  const [businessConfig, setBusinessConfig] = useState<BusinessConfig>(() => ({
+    ...DEFAULT_BUSINESS_CONFIG,
+    ...readStorage<Partial<BusinessConfig>>(STORAGE_KEYS.config, {}),
+  }));
   const [services, setServices] = useState<ServiceItem[]>(() =>
     readStorage(STORAGE_KEYS.services, DEFAULT_SERVICES),
   );
@@ -166,6 +167,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     writeStorage(STORAGE_KEYS.config, businessConfig);
   }, [businessConfig]);
+
+  // Apply dynamic white-label CSS variables, document title, and theme-color meta
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty('--brand-primary', businessConfig.primaryColor || '#0F766E');
+    root.style.setProperty('--brand-secondary', businessConfig.secondaryColor || '#115E59');
+    root.style.setProperty('--brand-accent', businessConfig.accentColor || '#D97706');
+    root.style.setProperty('--brand-bg', businessConfig.backgroundColor || '#F8FAFB');
+    root.style.setProperty('--brand-surface', businessConfig.surfaceColor || '#FFFFFF');
+
+    const titleName = businessConfig.appName || businessConfig.name || 'HoraNobre';
+    document.title = `${titleName} — ${businessConfig.name}`;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', businessConfig.primaryColor || '#0F766E');
+  }, [
+    businessConfig.accentColor,
+    businessConfig.appName,
+    businessConfig.backgroundColor,
+    businessConfig.name,
+    businessConfig.primaryColor,
+    businessConfig.secondaryColor,
+    businessConfig.surfaceColor,
+  ]);
   useEffect(() => {
     writeStorage(STORAGE_KEYS.services, services);
   }, [services]);
@@ -217,7 +241,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (cfgSnap.exists()) {
           const d = cfgSnap.data();
           setBusinessConfig({
-            ...(d as Omit<BusinessConfig, 'updatedAt'>),
+            ...DEFAULT_BUSINESS_CONFIG,
+            ...(d as Partial<BusinessConfig>),
             updatedAt: d.updatedAt?.toDate ? d.updatedAt.toDate().toISOString() : new Date().toISOString(),
           });
           setCloudSynced(true);
@@ -319,40 +344,83 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     firebaseUser && firebaseUser.emailVerified && firebaseUser.email === ADMIN_EMAIL,
   );
 
+  const buildFirestoreConfigPayload = (updated: BusinessConfig) => {
+    const safeUrl = (u: string) => (u && !u.startsWith('data:') && u.length <= 500 ? u : '');
+    return {
+      appName: (updated.appName || updated.name).slice(0, 60),
+      name: updated.name.slice(0, 100),
+      tagline: updated.tagline.slice(0, 200),
+      welcomeTitle: (updated.welcomeTitle || '').slice(0, 120),
+      welcomeMessage: (updated.welcomeMessage || '').slice(0, 400),
+      heroBadgeText: (updated.heroBadgeText || '').slice(0, 120),
+      bookingCtaText: (updated.bookingCtaText || '').slice(0, 60),
+      specialty: updated.specialty.slice(0, 100),
+      professionalName: updated.professionalName.slice(0, 100),
+      logoUrl: safeUrl(updated.logoUrl),
+      logoDisplayMode: updated.logoDisplayMode || 'ambos',
+      heroImageUrl: safeUrl(updated.heroImageUrl),
+      promoBannerEnabled: Boolean(updated.promoBannerEnabled),
+      promoBannerTitle: (updated.promoBannerTitle || '').slice(0, 120),
+      promoBannerText: (updated.promoBannerText || '').slice(0, 240),
+      promoBannerCta: (updated.promoBannerCta || '').slice(0, 60),
+      promoBannerImageUrl: safeUrl(updated.promoBannerImageUrl),
+      splashEnabled: Boolean(updated.splashEnabled),
+      splashImageUrl: safeUrl(updated.splashImageUrl),
+      splashSubtitle: (updated.splashSubtitle || '').slice(0, 120),
+      splashDurationMs: Math.min(5000, Math.max(300, Number(updated.splashDurationMs) || 1200)),
+      primaryColor: /^#[0-9a-fA-F]{6}$/.test(updated.primaryColor) ? updated.primaryColor : '#0F766E',
+      secondaryColor: /^#[0-9a-fA-F]{6}$/.test(updated.secondaryColor) ? updated.secondaryColor : '#115E59',
+      accentColor: /^#[0-9a-fA-F]{6}$/.test(updated.accentColor) ? updated.accentColor : '#D97706',
+      backgroundColor: /^#[0-9a-fA-F]{6}$/.test(updated.backgroundColor) ? updated.backgroundColor : '#F8FAFB',
+      surfaceColor: /^#[0-9a-fA-F]{6}$/.test(updated.surfaceColor) ? updated.surfaceColor : '#FFFFFF',
+      address: updated.address.slice(0, 240),
+      city: updated.city.slice(0, 100),
+      phone: updated.phone.slice(0, 40),
+      secondaryPhone: updated.secondaryPhone.slice(0, 40),
+      email: updated.email.slice(0, 120),
+      instagram: updated.instagram.slice(0, 80),
+      openTime: updated.openTime,
+      closeTime: updated.closeTime,
+      lunchStart: updated.lunchStart || '',
+      lunchEnd: updated.lunchEnd || '',
+      businessHoursNote: (updated.businessHoursNote || '').slice(0, 160),
+      slotIntervalMinutes: Math.min(180, Math.max(10, Number(updated.slotIntervalMinutes) || 30)),
+      minAdvanceHours: Math.min(168, Math.max(0, Number(updated.minAdvanceHours) || 0)),
+      maxAdvanceDays: Math.min(365, Math.max(1, Number(updated.maxAdvanceDays) || 90)),
+      cancellationHours: Math.min(168, Math.max(0, Number(updated.cancellationHours) || 12)),
+      reminderHoursBefore: Math.min(168, Math.max(1, Number(updated.reminderHoursBefore) || 24)),
+      cancellationPolicy: updated.cancellationPolicy.slice(0, 500),
+      workingDays: updated.workingDays.slice(0, 7),
+      showProboHubBranding: Boolean(updated.showProboHubBranding),
+      updatedAt: serverTimestamp(),
+    };
+  };
+
   const updateBusinessConfig = useCallback(
     async (next: BusinessConfig) => {
-      const updated = { ...next, updatedAt: new Date().toISOString() };
+      const updated = { ...DEFAULT_BUSINESS_CONFIG, ...next, updatedAt: new Date().toISOString() };
       setBusinessConfig(updated);
+
+      const hasLocalDataImg = [
+        updated.logoUrl,
+        updated.heroImageUrl,
+        updated.promoBannerImageUrl,
+        updated.splashImageUrl,
+      ].some((u) => u && u.startsWith('data:'));
 
       if (isCloudAdmin) {
         try {
-          await setDoc(doc(db, 'businessConfig', 'main'), {
-            name: updated.name.slice(0, 100),
-            tagline: updated.tagline.slice(0, 160),
-            specialty: updated.specialty.slice(0, 100),
-            professionalName: updated.professionalName.slice(0, 100),
-            address: updated.address.slice(0, 240),
-            city: updated.city.slice(0, 100),
-            phone: updated.phone.slice(0, 40),
-            secondaryPhone: updated.secondaryPhone.slice(0, 40),
-            email: updated.email.slice(0, 120),
-            instagram: updated.instagram.slice(0, 80),
-            openTime: updated.openTime,
-            closeTime: updated.closeTime,
-            lunchStart: updated.lunchStart || '',
-            lunchEnd: updated.lunchEnd || '',
-            slotIntervalMinutes: Number(updated.slotIntervalMinutes) || 30,
-            reminderHoursBefore: Number(updated.reminderHoursBefore) || 24,
-            cancellationPolicy: updated.cancellationPolicy.slice(0, 400),
-            workingDays: updated.workingDays.slice(0, 7),
-            updatedAt: serverTimestamp(),
-          });
+          await setDoc(doc(db, 'businessConfig', 'main'), buildFirestoreConfigPayload(updated));
           setCloudSynced(true);
         } catch (error) {
           handleFirestoreError(error, OperationType.WRITE, 'businessConfig/main');
         }
       }
-      showToast('Configurações do estabelecimento salvas.');
+      showToast(
+        isCloudAdmin && hasLocalDataImg
+          ? 'Salvo! Para sincronizar imagens enviadas em outros celulares, use links HTTPS.'
+          : 'Configurações e identidade visual salvas com sucesso.',
+      );
     },
     [isCloudAdmin, showToast],
   );
@@ -883,10 +951,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     try {
       const batch = writeBatch(db);
-      batch.set(doc(db, 'businessConfig', 'main'), {
-        ...businessConfig,
-        updatedAt: serverTimestamp(),
-      });
+      batch.set(doc(db, 'businessConfig', 'main'), buildFirestoreConfigPayload(businessConfig));
       services.slice(0, 10).forEach((s) => {
         batch.set(doc(db, 'services', sanitizeId(s.id)), {
           name: s.name,
